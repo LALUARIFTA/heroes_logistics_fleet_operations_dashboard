@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+* { box-sizing: border-box; }
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #F7F8FA;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Custom slim scrollbar harmonizing with Royal Indigo palette */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #4F46E5; }
+
+/* Clean SaaS/Corporate Animations */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-view { animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-card { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-modal { animation: scaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade { animation: fadeIn 0.18s ease-out both; }
+
+.order-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.16), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+}
+.order-card-selected {
+  border: 2px solid #4F46E5 !important;
+  box-shadow: 0 10px 26px -10px rgba(79, 70, 229, 0.25);
+}
+
+/* Sidebar Tooltip */
+.nav-btn { position: relative; }
+.nav-tooltip {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 60;
+}
+
+/* Leaflet overrides for crisp light theme */
+.leaflet-container { font-family: 'Inter', sans-serif !important; background: #EEF2F7; }
+.leaflet-control-attribution { font-size: 9px !important; opacity: 0.7; }
+.mini-map-overlay { pointer-events: none; }
+.mini-map-btn { pointer-events: auto; }
+
+:where(button, a, input, select):focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view, .animate-card, .animate-modal, .animate-fade { animation: none; }
+  .order-card, .nav-tooltip { transition: none; }
+  .order-card:hover { transform: none; }
+}

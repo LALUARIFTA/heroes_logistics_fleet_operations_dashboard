@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An interactive logistics dashboard template for shipment tracking, fleet operations, and dispatch reporting." />
+  <meta name="theme-color" content="#F7F8FA" />
+  <title>Heroes — Logistics &amp; Fleet Operations Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script type="module" src="/src/dashboard.js"></script>
+</head>
+<body class="h-dvh w-screen overflow-hidden flex bg-[#F7F8FA] text-slate-900 select-none md:select-auto">
+  <noscript>This dashboard requires JavaScript. Enable it and reload the page.</noscript>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 hidden lg:hidden animate-fade"></div>
+
+  <!-- Left Slim Icon Sidebar (1:1 clone of screenshot proportions) -->
+  <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-[68px] bg-white border-r border-slate-200/80 flex flex-col items-center py-4 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-y-auto">
+    <!-- Custom Heroes Geometric Brand SVG Logo -->
+    <button onclick="switchView('orders')" title="Heroes Logistics" class="mb-7 w-10 h-10 rounded-xl flex items-center justify-center hover:bg-brand-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+    </button>
+
+    <!-- Primary Navigation Icons -->
+    <nav id="sidebar-nav" aria-label="Dashboard navigation" class="flex-1 flex flex-col items-center gap-2 w-full">
+      <!-- Populated dynamically for active bar state -->
+    </nav>
+
+    <!-- Bottom Utility Icons (Settings, Reset/Logout, Avatar) -->
+    <div class="mt-auto pt-4 flex flex-col items-center gap-3 w-full border-t border-slate-100">
+      <button onclick="switchView('settings')" data-nav-tip="Settings" class="nav-btn group w-10 h-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors" aria-label="Settings">
+        <i data-lucide="settings" class="w-[19px] h-[19px]"></i>
+      </button>
+      <button onclick="openResetConfirm()" data-nav-tip="Reset Default Data" class="nav-btn group w-10 h-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" aria-label="Reset Data">
+        <i data-lucide="log-out" class="w-[19px] h-[19px]"></i>
+      </button>
+      <!-- User Profile Avatar with Online Dot -->
+      <div class="relative mt-1">
+        <button id="profile-trigger" onclick="toggleProfileDropdown(event)" data-nav-tip="Alex Vance (Ops Lead)" class="nav-btn relative w-9 h-9 rounded-full ring-2 ring-slate-200 hover:ring-brand-500 transition-all overflow-hidden focus:outline-none">
+          <img src="/images/avatar-admin.webp" alt="Alex Vance" onerror="imgFallback(this, 'AV')" class="w-full h-full object-cover" />
+        </button>
+        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full pointer-events-none"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Tooltip for Slim Sidebar Icons -->
+  <div id="sidebar-tooltip" class="nav-tooltip px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg whitespace-nowrap"></div>
+
+  <!-- Profile Dropdown Menu -->
+  <div id="profile-dropdown" class="hidden fixed bottom-5 left-[76px] z-50 w-60 bg-white rounded-xl border border-slate-200 shadow-xl py-2 animate-modal">
+    <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center gap-3">
+      <img src="/images/avatar-admin.webp" alt="Alex Vance" onerror="imgFallback(this, 'AV')" class="w-9 h-9 rounded-full object-cover" />
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-slate-900 truncate">Alex Vance</p>
+        <p class="text-xs text-slate-500 truncate">ops.lead@heroesfleet.example</p>
+      </div>
+    </div>
+    <button onclick="switchView('settings'); closeAllDropdowns();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5 transition-colors">
+      <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Workspace Preferences
+    </button>
+    <button onclick="exportAllData(); closeAllDropdowns();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5 transition-colors">
+      <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON Backup
+    </button>
+    <div class="border-t border-slate-100 my-1"></div>
+    <button onclick="openResetConfirm(); closeAllDropdowns();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors">
+      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Default
+    </button>
+  </div>
+
+  <!-- Main Center + Right Workspace Container -->
+  <div class="flex-1 flex min-w-0 h-dvh overflow-hidden">
+
+    <!-- Center Column: Sticky Topbar + Independent Scrollable Content -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <!-- Sticky Top Header (h-16, exact 1:1 proportions) -->
+      <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <h1 id="page-title" class="text-[22px] font-semibold tracking-tight text-slate-900 truncate">Orders</h1>
+            <span id="page-breadcrumb" class="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400 font-medium">
+              <span>/</span>
+              <span class="text-brand-600 font-semibold">Heroes Fleet</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Global Search Bar + Filter Button + Notification Bell + Primary Action -->
+        <div class="flex items-center gap-2.5 flex-1 justify-end max-w-2xl">
+          <div class="relative flex-1 max-w-[330px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="global-search"
+              aria-label="Search dashboard"
+              type="text"
+              placeholder="Search orders by ID, status, or recipient..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full h-9 pl-9 pr-9 rounded-lg bg-[#F7F8FA] border border-slate-200/90 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition-all"
+            />
+            <button id="search-filter-btn" onclick="toggleQuickFilterPopover(event)" title="Filter & Sort" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            </button>
+            <!-- Quick Filter Popover -->
+            <div id="quick-filter-popover" class="hidden absolute right-0 top-11 z-40 w-64 max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:w-auto bg-white rounded-xl border border-slate-200 shadow-xl p-3.5 animate-modal">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-semibold text-slate-900">Quick Filters</span>
+                <button onclick="resetAllFilters()" class="text-[11px] font-medium text-brand-600 hover:underline">Reset</button>
+              </div>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Carrier / Fleet</label>
+                  <select id="filter-carrier" onchange="applyCarrierFilter(this.value)" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-brand-500">
+                    <option value="ALL">All Carriers</option>
+                    <option value="Heroes Fleet Group">Heroes Fleet Group</option>
+                    <option value="Heroes Express Air">Heroes Express Air</option>
+                    <option value="Heroes ColdChain">Heroes ColdChain</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Sort Orders By</label>
+                  <select id="filter-sort" onchange="applyOrderSort(this.value)" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-brand-500">
+                    <option value="default">Default Order</option>
+                    <option value="id_asc">ID (A → Z)</option>
+                    <option value="id_desc">ID (Z → A)</option>
+                    <option value="eta_asc">ETA (Earliest First)</option>
+                    <option value="progress_desc">Progress (Highest First)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notification Bell Dropdown -->
+          <div class="relative">
+            <button id="notif-btn" onclick="toggleNotifications(event)" title="Notifications" class="relative w-9 h-9 rounded-lg border border-slate-200/80 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-brand-600 transition-colors">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notif-badge" class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-accent-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">3</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 top-11 z-50 w-80 max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:w-auto bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden animate-modal">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-slate-900">Notifications</span>
+                  <span id="notif-unread-pill" class="px-1.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-[10px] font-semibold">3 new</span>
+                </div>
+                <button onclick="markAllNotificationsRead()" class="text-[11px] font-medium text-brand-600 hover:text-brand-700">Mark all read</button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- Contextual Primary CTA Button -->
+          <button id="header-primary-cta" onclick="handleHeaderCta()" class="h-9 px-3.5 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-brand-600/20 transition-all shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span id="header-cta-label" class="sr-only sm:not-sr-only">New Order</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Main View Body -->
+      <main id="main-content" class="flex-1 overflow-y-auto">
+        <!-- Dynamically rendered view content -->
+      </main>
+    </div>
+
+    <!-- Right Shipment Detail Panel (Visible on Orders view, independent scroll, 1:1 visual clone) -->
+    <aside id="detail-panel" class="hidden flex-col w-[420px] xl:w-[465px] bg-white border-l border-slate-200/80 h-full shrink-0 overflow-hidden">
+      <!-- Populated dynamically when an order is selected -->
+    </aside>
+  </div>
+
+  <!-- Mobile / Tablet Slide-Over Drawer for Shipment Details -->
+  <div id="mobile-detail-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div onclick="closeMobileDetailDrawer()" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] animate-fade"></div>
+    <div id="mobile-detail-content" class="absolute inset-y-0 right-0 w-full max-w-[440px] bg-white shadow-2xl flex flex-col overflow-hidden animate-view"></div>
+  </div>
+
+  <!-- Generic CRUD / Detail / Map / Confirm Modal Backdrop -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] animate-fade"></div>
+    <div id="modal-box" class="relative z-10 w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-modal max-h-[90vh] flex flex-col"></div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+</body>
+</html>
