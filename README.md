@@ -1,5 +1,7 @@
 # Heroes Logistics & Fleet Operations Dashboard
 
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+
 A responsive frontend template for dispatch teams to browse shipments, inspect routes, manage fleet records, and review billing and analytics.
 
 **[Open the live demo](https://laluarifta.github.io/heroes_logistics_fleet_operations_dashboard/)** · [Use this template](https://github.com/LALUARIFTA/heroes_logistics_fleet_operations_dashboard/generate)
